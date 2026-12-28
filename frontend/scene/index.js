@@ -21,7 +21,7 @@ function start(){
  const texture=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);return t}
  gl.bindVertexArray(gl.createVertexArray());gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
  const waveTexture=texture()
- let W=1,H=1,small=false,waves,papers=[],quality=Math.min(window.devicePixelRatio||1,2),light=0,lightTo=0,flick=0,power=0,time=0,ghost=calm?1e9:0,touched=false
+ let W=1,H=1,small=false,waves,papers=[],quality=Math.min(window.devicePixelRatio||1,2),light=0,lightTo=0,power=0,time=0,ghost=calm?1e9:0,touched=false
  const beam={x:-999,y:-999,tx:-999,ty:-999,on:false}
 
  function make(tag,i){
@@ -85,7 +85,7 @@ function start(){
   gl.activeTexture(gl.TEXTURE0)
  }
 
- // 손전등과 인화지 끌기
+ // 햇빛과 인화지 끌기
  let hold=null,z=1
  const at=e=>{const r=hero.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
  const UI='a,button,h1'
@@ -109,7 +109,7 @@ function start(){
  addEventListener('pointerup',drop);addEventListener('pointercancel',drop)
  hero.addEventListener('pointerleave',()=>{beam.on=false;wake()})
  button.addEventListener('click',()=>{
-  const on=lightTo<.5;lightTo=on?1:0;flick=calm?0:.5;hero.classList.toggle('lit',on);button.setAttribute('aria-pressed',String(on));button.textContent=on?'암실 불 끄기':'암실 불 켜기'
+  const on=lightTo<.5;lightTo=on?1:0;button.setAttribute('aria-pressed',String(on));button.textContent=on?'커튼 치기':'커튼 걷기'
   if(on)papers.forEach(p=>{p.boost=true});wake()
  })
 
@@ -117,11 +117,11 @@ function start(){
  function frame(now){
   const raw=(now-last)/1000,d=Math.max(0,Math.min(.04,raw||.016));last=now;time+=d
   slow=raw>.03?slow+1:Math.max(0,slow-1);if(slow>40&&quality>1){quality=Math.max(1,quality*.75);slow=0;canvas.width=Math.round(W*quality);canvas.height=Math.round(H*quality)}
-  // 아무도 움직이지 않으면 손전등이 첫 사진을 먼저 훑는다.
+  // 아무도 움직이지 않으면 햇빛이 큰 사진부터 훑는다.
   let auto=false
   if(!touched&&ghost<8.5&&papers[0]?.ready){ghost+=d;auto=true;const p=papers[ghost>5&&papers[1].ready?1:0],a=ghost*1.15;beam.tx=p.x+Math.cos(a*1.9-2)*p.w*.3;beam.ty=p.y+Math.sin(a*1.25-1)*p.h*.26;if(ghost<.1){beam.x=beam.tx;beam.y=beam.ty}if(Math.floor(ghost/.9)!==Math.floor((ghost-d)/.9))waves.poke(.2+.6*Math.abs(Math.sin(ghost*7)),.3+.5*Math.abs(Math.cos(ghost*5)),.09)}
   const to=beam.on||auto?1:0;power+=(to-power)*Math.min(1,d*6);beam.x+=(beam.tx-beam.x)*Math.min(1,d*14);beam.y+=(beam.ty-beam.y)*Math.min(1,d*14)
-  if(flick>0){flick-=d;light=flick>0?(lightTo>.5?(Math.sin(flick*70)>.2?.85:.08):Math.max(0,flick)):lightTo}else light=lightTo
+  light=calm?lightTo:lightTo>light?Math.min(lightTo,light+d*1.1):Math.max(lightTo,light-d*1.6)
   if(power>.2)expose(beam.x,beam.y,d*power)
   let busy=papers.map(p=>develop(p,d)).some(Boolean)
   for(const p of papers){
@@ -132,7 +132,7 @@ function start(){
   const wet=calm?false:waves.step()
   draw()
   const glide=Math.hypot(beam.tx-beam.x,beam.ty-beam.y)>.4&&power>.01
-  if(seen&&!document.hidden&&(busy||wet||auto||flick>0||glide||Math.abs(to-power)>.005))requestAnimationFrame(frame);else running=false
+  if(seen&&!document.hidden&&(busy||wet||auto||light!==lightTo||glide||Math.abs(to-power)>.005))requestAnimationFrame(frame);else running=false
  }
  function wake(){if(running||!seen||!waves)return;running=true;last=performance.now();requestAnimationFrame(frame)}
  new ResizeObserver(fit).observe(hero)
