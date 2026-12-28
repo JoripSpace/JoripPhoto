@@ -95,3 +95,5 @@ dialog img{grid-column:1/-1;justify-self:center;max-width:100%;max-height:68dvh;
  .apply{padding-inline:12px!important}.still .tag{width:88vw}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+aside{padding:8px 20px;background:#0b0706;color:#fff;font-size:15px;text-align:center}
+aside a{color:inherit;font-weight:700}
