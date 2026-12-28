@@ -63,7 +63,7 @@ const choose=(()=>{
 // ── 밀착 인화지 ──
 const sheet=$('#sheet'),frames=$$('li',sheet),shots=(site.boards.shots||[]).filter((_,i)=>frames[i])
 const kinds=[...new Set(frames.map(f=>f.dataset.kind).filter(Boolean))]
-// 고른 종류의 사진에 빨간 색연필로 테두리를 그린다.
+// 고른 종류의 사진에 파란 색연필로 테두리를 그린다.
 const scrawl=seed=>{const r=n=>((Math.sin(seed*12.9+n*78.2)*43758.5)%1)*2.6;return `<svg viewBox="0 0 150 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M${8+r(1)} ${5+r(2)} C50 ${2+r(3)} 100 ${7+r(4)} ${145+r(5)} ${4+r(6)} C${143+r(7)} 40 ${148+r(8)} 70 ${144+r(9)} ${96+r(10)} C100 ${93+r(11)} 50 ${98+r(12)} ${5+r(13)} ${95+r(14)} C${8+r(15)} 60 ${3+r(16)} 30 ${7+r(17)} ${1+r(18)} L${20+r(19)} ${8+r(20)}"/></svg>`}
 frames.forEach((f,i)=>f.insertAdjacentHTML('beforeend',scrawl(i+1)))
 function mark(kind){frames.forEach(f=>f.classList.toggle('picked',f.dataset.kind===kind));$$('button',$('#kinds')).forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===kind)))}
@@ -97,9 +97,3 @@ $$('[data-shot]',sheet).forEach(b=>b.addEventListener('click',()=>{show(Number(b
 $('#prev').onclick=()=>show(shown-1);$('#next').onclick=()=>show(shown+1);$('#shut').onclick=()=>dialog.close()
 dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()})
 dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(shown-1);if(e.key==='ArrowRight')show(shown+1)})
-
-// 암실에서 내려오면 형광등이 깜빡이며 켜진다.
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&'IntersectionObserver' in window){
- const room=$('#shots');room.classList.add('dark')
- const seen=new IntersectionObserver(([e])=>{if(e.isIntersecting){seen.disconnect();room.classList.replace('dark','flick')}},{threshold:.18});seen.observe(room)
-}
