@@ -2,6 +2,7 @@ import type {Hono} from 'hono'
 import type {AppEnv} from '../src/types.ts'
 import {PAGE,ASSETS} from './generated.ts'
 import {loadSiteData,type SiteData} from './data.ts'
+import {createPageClient} from '../cms/extensions/page-client.ts'
 import {view,esc} from './view.ts'
 
 const safeJson=(value:unknown)=>JSON.stringify(value).replace(/</g,'\\u003c')
@@ -28,7 +29,7 @@ function render(origin:string,data:SiteData):string{
 export function registerFrontend(app:Hono<AppEnv>){
  app.get('/',async c=>{
   let data:SiteData={boards:{},form:null}
-  try{data=await loadSiteData(c.env.DB)}catch(error){console.error('홈페이지 글을 읽지 못했습니다',error)}
+  try{data=await loadSiteData(createPageClient(app,c))}catch(error){console.error('홈페이지 글을 읽지 못했습니다',error)}
   return c.html(render(new URL(c.req.url).origin,data),200,{'Cache-Control':'max-age=0, must-revalidate'})
  })
  app.get('/sitemap.xml',c=>c.body(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n <url><loc>${esc(new URL(c.req.url).origin)}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n</urlset>\n`,200,{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=3600'}))
